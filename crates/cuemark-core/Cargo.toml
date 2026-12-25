@@ -1,0 +1,19 @@
+[package]
+name = "cuemark-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "no_std core of cuemark: SubRip (.srt) parsing, timestamp arithmetic and serialisation with the behaviour of pysrt 1.1.2."
+keywords = ["srt", "subrip", "subtitles", "parser", "pysrt"]
+categories = ["parser-implementations", "no-std", "multimedia"]
+include = ["src/**/*.rs", "Cargo.toml"]
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"
