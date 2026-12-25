@@ -1,0 +1,53 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "cuemark"
+version = "0.1.0"
+description = "SubRip (.srt) subtitles for Python, parsed in Rust: a drop-in for pysrt 1.1.2"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Thomas Braun" }]
+keywords = ["srt", "subrip", "subtitles", "captions", "pysrt", "rust"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+cli = ["chardet>=5"]
+
+[project.scripts]
+cuemark = "cuemark.commands:main"
+
+[project.urls]
+Homepage = "https://cuemark.avarok.net"
+Repository = "https://github.com/Avarok-Cybersecurity/cuemark"
+Documentation = "https://cuemark.avarok.net/docs/"
+Issues = "https://github.com/Avarok-Cybersecurity/cuemark/issues"
+
+[tool.maturin]
+manifest-path = "crates/cuemark-py/Cargo.toml"
+python-source = "python"
+module-name = "cuemark._cuemark"
+features = ["pyo3/extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

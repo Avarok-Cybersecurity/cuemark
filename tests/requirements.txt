@@ -1,0 +1,6 @@
+# Test dependencies. The golden CLI cases (docs/spec/golden.jsonl, group `cli`) were recorded
+# with chardet 7.8.0 on CPython 3.10-3.14 and chardet 5.2.0 on CPython 3.9; tests/test_golden.py
+# fails the CLI cases if another chardet version is installed.
+pytest
+chardet==7.8.0; python_version >= "3.10"
+chardet==5.2.0; python_version < "3.10"
