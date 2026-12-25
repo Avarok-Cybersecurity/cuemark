@@ -37,12 +37,8 @@ pub fn render_item(out: &mut String, item: &ItemParts<'_>) {
 }
 
 /// Appends what `write_into` writes for one item: `r = str(item).replace('\n', eol)`, then
-/// `eol` unless `r` already ends with `eol` twice.
-///
-/// 05-serialisation §2 states an unconditional trailing `eol`, but the recorded outputs show
-/// none after an item whose text is empty or ends with `'\n'` (golden `file_from_string`,
-/// `file_save`), and the chapter's own non-item example (`'x\n\n'`) agrees. Whether the test is
-/// made on `r` or on `str(item)` is not distinguished by any recorded case; `r` is used.
+/// `eol` unless `r` already ends with `eol` twice (05-serialisation §2; golden group
+/// `file_write_into`).
 pub fn write_item(out: &mut String, item: &ItemParts<'_>, eol: &str) {
     let start = out.len();
     if eol == "\n" {

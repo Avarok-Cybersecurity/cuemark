@@ -9,6 +9,7 @@ from itertools import chain  # noqa: F401
 from typing import (Any, Dict, Iterable, Iterator, List, Optional, Tuple,
                     Type, TypeVar)
 
+from . import _fast
 from ._streamio import codecs_open
 from .compat import str
 from .srtexc import Error, InvalidItem, InvalidTimeString  # noqa: F401
@@ -33,8 +34,9 @@ def _parse_lines_into(target: 'SubRipFile', lines: Iterable[Any],
 
 
 def _write_items_into(output_file: Any, items: Iterable[Any], eol: Any) -> None:
-    """Seam: write each element with ``\n`` replaced by ``eol``, then ``eol``
-    unless the element's text already ends with two of them."""
+    """Seam: write each element, ``\n`` replaced by ``eol``, then ``eol`` unless it ends in two."""
+    if _fast.write_items(output_file, items, eol):
+        return
     blank_line = eol * 2
     for item in items:
         rendered = str(item).replace('\n', eol)
@@ -46,6 +48,8 @@ def _write_items_into(output_file: Any, items: Iterable[Any], eol: Any) -> None:
 def _shift_items(items: Iterable[Any], args: Tuple[Any, ...],
                  kwargs: Dict[str, Any]) -> None:
     """Seam: ``item.shift(*args, **kwargs)`` for every element, in order."""
+    if _fast.shift(items, args, kwargs):
+        return
     for item in items:
         item.shift(*args, **kwargs)
 
@@ -125,6 +129,9 @@ class SubRipFile(UserList):  # type: ignore[type-arg]
              error_handling: Any = ERROR_PASS) -> _F:
         """Read a file. Without ``encoding`` a byte order mark decides,
         otherwise UTF-8 is assumed."""
+        opened = _fast.open_file(cls, path, encoding, error_handling, CODECS_BOMS)
+        if opened:
+            return opened[0]
         source_file, encoding = cls._open_unicode_file(path, claimed_encoding=encoding)
         try:
             new_file = cls(path=path, encoding=encoding)
@@ -139,7 +146,8 @@ class SubRipFile(UserList):  # type: ignore[type-arg]
         constructor."""
         error_handling = kwargs.pop('error_handling', cls.ERROR_PASS)
         new_file = cls(**kwargs)
-        new_file.read(source.splitlines(True), error_handling=error_handling)
+        if not _fast.read_text(new_file, source, error_handling):
+            new_file.read(source.splitlines(True), error_handling=error_handling)
         return new_file
 
     def read(self: _F, source_file: Iterable[Any],
@@ -184,11 +192,13 @@ class SubRipFile(UserList):  # type: ignore[type-arg]
         _write_items_into(output_file, self, eol or self.eol)
 
     def save(self, path: Any = None, encoding: Any = None, eol: Any = None) -> None:
-        """Write to ``path`` (default ``self.path``) in ``encoding`` (default
-        ``self.encoding``)."""
-        save_file = codecs_open(path or self.path, 'w+', encoding=encoding or self.encoding)
+        """Write to ``path`` or ``self.path`` in ``encoding`` or ``self.encoding``."""
+        path = path or self.path
+        encoding = encoding or self.encoding
+        save_file = codecs_open(path, 'w+', encoding=encoding)
         try:
-            self.write_into(save_file, eol=eol)
+            if not _fast.save_into(self, save_file, encoding, eol, _write_items_into):
+                self.write_into(save_file, eol=eol)
         finally:
             save_file.close()
 
@@ -235,3 +245,6 @@ class SubRipFile(UserList):  # type: ignore[type-arg]
             stderr.write('PySRT-%s(line %s): \n' % (type(error).__name__, index))
             stderr.write(error.args[1].encode('ascii', 'replace'))
             stderr.write('\n')
+
+
+_fast.bind(SubRipFile)

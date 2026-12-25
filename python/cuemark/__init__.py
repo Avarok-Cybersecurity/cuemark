@@ -20,4 +20,4 @@ open = SubRipFile.open
 stream = SubRipFile.stream
 from_string = SubRipFile.from_string
 
-del _streamio  # type: ignore[name-defined]  # noqa: F821
+del _cuemark, _fast, _streamio  # type: ignore[name-defined]  # noqa: F821

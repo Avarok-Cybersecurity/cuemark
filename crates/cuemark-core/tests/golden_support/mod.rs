@@ -60,7 +60,7 @@ pub fn load_cases() -> Vec<Value> {
         .lines()
         .map(|l| serde_json::from_str(l).expect("valid JSON"))
         .collect();
-    assert_eq!(cases.len(), 4024);
+    assert_eq!(cases.len(), 4397);
     cases
 }
 
