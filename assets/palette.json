@@ -1,0 +1,9 @@
+{
+  "name": "cuemark",
+  "accent": { "light": "#155e75", "dark": "#67e8f9" },
+  "brand": { "light": "#9f1239", "dark": "#fda4af" },
+  "mark": {
+    "light": { "cue": "#9f1239", "text": "#155e75" },
+    "dark": { "cue": "#fda4af", "text": "#67e8f9" }
+  }
+}

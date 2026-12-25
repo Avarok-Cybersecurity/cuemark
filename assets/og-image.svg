@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="cuemark: a drop-in replacement for pysrt 1.1">
+  <title>cuemark: a drop-in replacement for pysrt 1.1</title>
+  <rect width="1200" height="630" fill="#0b1220"/>
+  <svg x="80" y="96" width="176" height="176" viewBox="0 0 64 64">
+  <rect x="4" y="15" width="56" height="3" rx="1.5" fill="#fda4af"/>
+  <rect x="16" y="6" width="5" height="21" rx="2" fill="#fda4af"/>
+  <rect x="43" y="6" width="5" height="21" rx="2" fill="#fda4af"/>
+  <rect x="21" y="12" width="22" height="9" rx="2" fill="#fda4af"/>
+  <rect x="8" y="36" width="48" height="8" rx="2" fill="#67e8f9"/>
+  <rect x="16" y="50" width="32" height="8" rx="2" fill="#67e8f9"/>
+  </svg>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="296" y="215" font-size="108" font-weight="700" fill="#eef4fb">cuemark</text>
+    <text x="80" y="362" font-size="44" font-weight="600" fill="#eef4fb">A drop-in replacement for pysrt 1.1</text>
+    <text x="80" y="420" font-size="30" fill="#b8c4d6">SubRip (.srt) subtitles for Python: same API, same bytes out</text>
+    <text x="80" y="470" font-size="30" fill="#b8c4d6">A Rust parser and writer behind the familiar SubRipFile objects</text>
+    <text x="80" y="560" font-size="24" fill="#b8c4d6">MIT OR Apache-2.0 · github.com/Avarok-Cybersecurity/cuemark</text>
+  </g>
+</svg>
