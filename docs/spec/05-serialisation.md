@@ -23,34 +23,91 @@ See `02-subripitem.md` §3 for more.
 Docstring paraphrase: serialise the file into any object with a `write`
 method; `eol` changes the line terminator.
 
-Algorithm (byte-exact, including the number of `write` calls, which a test
-with a recording writer can observe):
+Algorithm (byte-exact, including the number and arguments of the `write`
+calls, which a test with a recording writer can observe):
 
 1. `output_eol = eol or self.eol` (so `''`/`None` fall back to the property,
    which itself falls back to `os.linesep`).
 2. For each element `item` of the file, in order:
-   1. `output_file.write(str(item).replace('\n', output_eol))`
-   2. `output_file.write(output_eol)`
+   1. `chunk = str(item).replace('\n', output_eol)`;
+      `output_file.write(chunk)`.
+   2. If `chunk` does **not** end with `output_eol` repeated twice
+      (`output_eol + output_eol`), additionally `output_file.write(output_eol)`.
+      Otherwise nothing more is written for this element.
 3. Return `None`. Nothing is written for an empty file. Nothing is flushed or
    closed.
 
+The test in step 2.2 is made on the string after replacement, and it is the
+same for every element: the last element is treated exactly like the others.
+(Corrected 2026-12-25; the first version of this section said the separate
+EOL was always written. See the addendum in `SOURCES.md`.)
+
+Which hypotheses this rules out (all verified with a recording writer over
+238 combinations of 12 texts, 10 non-item values and 7 EOL strings, one- and
+two-element files, no mismatch):
+
+* It is not "skip when `str(item)` ends with `'\n\n'`": text `'aX'` with eol
+  `'X'` gives `str(item)` ending `'aX\n'`, yet only one write
+  `'1X00:00:00,000 --> 00:00:00,001XaXX'` happens, because the replaced chunk
+  ends with `'XX'`.
+* It is not position-dependent: first, middle and last elements follow the
+  same rule.
+* Multi-character EOLs are compared as whole strings: with eol `'\n\n'` and
+  text `'a'` the chunk ends with one `'\n\n'` only, so `'\n\n'` is written
+  separately; with text `'a\n'` the chunk ends with `'\n\n\n\n'` and nothing
+  more is written.
+
+Examples (item `SubRipItem(1, 0, 1, text)`; list = the exact `write`
+arguments):
+
+| text | eol | writes |
+|------|-----|--------|
+| `'a'` | `'\n'` | `'1\n00:00:00,000 --> 00:00:00,001\na\n'`, `'\n'` |
+| `''` | `'\n'` | `'1\n00:00:00,000 --> 00:00:00,001\n\n'` (one call) |
+| `'a\n'` | `'\n'` | `'1\n...\na\n\n'` (one call) |
+| `'a\n\n'` | `'\n'` | `'1\n...\na\n\n\n'` (one call) |
+| `'a\r\n'` | `'\r\n'` | `'1\r\n...\r\na\r\r\n\r\n'` (one call: ends with `'\r\n\r\n'`) |
+| `'a\r'` | `'\n'` | `'1\n...\na\r\n'`, `'\n'` |
+| `'a\n '` | `'\n'` | `'1\n...\na\n \n'`, `'\n'` |
+| `'a\n'` | `'X'` | `'1X00:00:00,000 --> 00:00:00,001XaXX'` (one call) |
+| `''` | `'XY'` | `'1XY00:00:00,000 --> 00:00:00,001XYXY'` (one call) |
+| `'a'` | `'\n\n'` | `'1\n\n...\n\na\n\n'`, `'\n\n'` |
+
+Non-item elements are converted with `str()` and follow the same rule:
+
+| element | eol `'\n'` | eol `'\r\n'` | eol `'X'` |
+|---------|-------------|----------------|-----------|
+| `'x\n\n'` | `'x\n\n'` | `'x\r\n\r\n'` | `'xXX'` |
+| `'x\n'` | `'x\n'`, `'\n'` | `'x\r\n'`, `'\r\n'` | `'xX'`, `'X'` |
+| `'x'` | `'x'`, `'\n'` | `'x'`, `'\r\n'` | `'x'`, `'X'` |
+| `''` | `''`, `'\n'` | `''`, `'\r\n'` | `''`, `'X'` |
+| `5` | `'5'`, `'\n'` | `'5'`, `'\r\n'` | `'5'`, `'X'` |
+
+(An empty string element still produces a `write('')` call.)
+
 Consequences:
 
-* Each cue is followed by one blank line, including the last one: a file
-  written with LF ends in `"...text\n\n"`. Reading a canonical file whose last
-  cue ends in a single newline and writing it back therefore adds exactly one
-  extra EOL at the end (`write_into(parse(x)) == x + eol` for canonical input
-  ending with one EOL).
-* Only `'\n'` is replaced. A `'\r'` inside text is left alone: text `'a\r'`
-  with eol `'\n'` writes `'...a\r\n'` followed by `'\n'`; text `'a\r\nb'` with
-  eol `'\r\n'` becomes `'a\r\r\nb'`. Since parsing normalises text line breaks
-  to `'\n'`, this only matters for text set by the caller.
-* The eol is used literally, so any string works (`eol='X'` gives
-  `'1X00:00:00,000 --> 00:00:00,001XaXX'`).
-* Elements that are not `SubRipItem` are written via `str()`: a file holding
-  `[5, 'x\n\n', 'y\n']` writes `'5'`, `'\n'`, `'x\n\n'`, `'y\n'`, `'\n'` (with
-  eol `'\n'`). An element whose `__str__` fails propagates the error after the
-  earlier elements were written.
+* A cue whose text does not end in a newline is followed by exactly one blank
+  line, including the last cue: a file written with LF ends in
+  `"...text\n\n"`. Reading a canonical file whose last cue ends in a single
+  newline and writing it back therefore adds exactly one extra EOL at the end
+  (`write_into(parse(x)) == x + eol` for canonical input ending with one EOL).
+* A cue with empty text is written as index line, timing line and one empty
+  line, with no further EOL: `'1\n00:00:01,000 --> 00:00:02,000\n\n'`, then
+  directly the next cue's index. That empty line is also the blank separator,
+  so re-reading gives back a cue with empty text followed by the next cue
+  (verified: 2 items, first text `''`).
+* A cue whose text ends in exactly one newline gets exactly one blank line
+  (the newline in the text plus the item terminator), indistinguishable from a
+  normal cue; text ending in two or more newlines gets that many plus one.
+* Only `'\n'` is replaced. A `'\r'` inside text is left alone (see the table);
+  text `'a\r\nb'` with eol `'\r\n'` becomes `'a\r\r\nb'`. Since parsing
+  normalises text line breaks to `'\n'`, this only matters for text set by the
+  caller.
+* The eol is used literally, so any string works, and it takes part in the
+  step 2.2 test as a literal string.
+* An element whose `__str__` fails propagates the error after the earlier
+  elements were written.
 * `write_into` does not change `self.eol`.
 
 ## 3. `SubRipFile.save(path=None, encoding=None, eol=None)`

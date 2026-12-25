@@ -116,3 +116,26 @@ Probe scripts, the golden generator and merger, the independent replayer used
 to validate `golden-format.md` (4,024/4,024 on 3.9, 3.12, 3.13, 3.14), the
 benchmark script, raw CLI captures and upstream test logs all remain in the
 lab directory. They are not needed to use this specification.
+
+## 5. Addendum 2026-12-25
+
+At the implementation team's request (relayed by another agent in this
+session), the `write_into` rule was re-examined black-box. They pointed out
+that 173 golden cases (empty text, or text ending in a newline) show no
+separate EOL written after an item, contradicting the first version of
+`05-serialisation.md` §2. The first version was indeed wrong: the
+per-element extra EOL is written only when the replaced string does not
+already end with two EOLs.
+
+Method: a recording writer that logs every `write()` argument, over 238
+combinations of texts, non-item elements (str, int) and EOL strings
+(including `'X'`, `'XY'`, `'\n\n'`), first/middle/last positions; no
+source was read, probes printed only results and `type/str/args` of
+exceptions. Same clean-room rules as before; no new protocol incident.
+
+Changed: `05-serialisation.md` §2 (algorithm, examples, consequences),
+`07-cli.md` §4.4 (the `break` note now refers to the same rule),
+`golden.jsonl` (+373 cases, group `file_write_into`, op
+`file.write_into_calls`; total 4,397, recorded identically on CPython 3.9–3.14),
+`golden-format.md` (op description, counts).
+
