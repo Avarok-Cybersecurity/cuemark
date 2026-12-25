@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/cuemark-core", "crates/cuemark-py"]
+exclude = ["fuzz"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+license = "MIT OR Apache-2.0"
+authors = ["Thomas Braun"]
+repository = "https://github.com/Avarok-Cybersecurity/cuemark"
+homepage = "https://cuemark.avarok.net"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

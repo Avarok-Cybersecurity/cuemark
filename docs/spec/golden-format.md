@@ -1,10 +1,13 @@
 # golden.jsonl: format and replay rules
 
-`golden.jsonl` holds **4,024** black-box cases recorded from pysrt 1.1.2. Each
+`golden.jsonl` holds **4,397** black-box cases recorded from pysrt 1.1.2. Each
 line is one JSON object (UTF-8, keys sorted). It was produced on CPython
 3.12.16 (primary expectations) and re-recorded on 3.9.25, 3.10.22, 3.11.18,
 3.13.18 and 3.14.11; where another version's expectation differs from 3.12 it
-is stored under `variants` (45 cases). The generator lives in the spec lab and
+is stored under `variants` (45 cases). The last 373 lines (group
+`file_write_into`, ids `file_write_into-04024` to `-04396`) were added on
+2026-12-25 by an addendum; they were recorded on all six versions and are
+identical everywhere, so they carry no `variants`. The generator lives in the spec lab and
 is not part of the repository; this document is sufficient to replay the cases
 without pysrt and from any language that can drive the drop-in (through Python
 for the Python API, or as a subprocess for the CLI).
@@ -165,6 +168,15 @@ For every op: perform the action; if it raises, compare against
 | `file.clean_indexes` | `s`, `shuffle_seed` | `f = SubRipFile.from_string(s)`; reorder `f.data` so that it holds the parsed items in the order given by `expect.ok.shuffled_positions` (0-based parse positions; this is the order CPython's `random.Random(shuffle_seed).shuffle` produced, so no RNG is needed); then `r = f.clean_indexes()`; `write_into` | `{"order_before": [texts after shuffling], "shuffled_positions": [...], "return": typed, "write_into": str}` |
 | `file.list_behaviour` | — | `S2 = '1\n00:00:01,000 --> 00:00:02,000\nHello\n\n2\n00:00:03,000 --> 00:00:04,000\nWorld\n'`, `f = from_string(S2)` | keys: `slice_type` (`type(f[0:1]).__name__`), `slice_attrs` (`_eol`, `path`, `encoding` of `f[0:1]`), `slice_shares` (`f[0:1][0] is f[0]`), `add_type` (`f + f`), `radd_type` (`[1] + f`), `mul_len` (`len(f * 2)`), `eq_list` (`f == list(f)`), `bool_empty` (`bool(SubRipFile())`), `text`, `repr_empty` (`repr(SubRipFile())`), `F_items_copied` (`SubRipFile(l).data is l`), `F_str_items` (`SubRipFile('ab').data`), `hash_error` |
 
+### Write calls (addendum 2026-12-25)
+
+| op | args | action | ok result |
+|----|------|--------|-----------|
+| `file.write_into_calls` | `items` (list; each element is an item record as in `file.save_items`, or `{"not_item": "<repr>", "value": <typed>}` for a non-item element, e.g. the int `5`, `None`, a float or a str), `eol` (typed str, or `none`) | rebuild the elements (items as `SubRipItem(index, start_ordinal_ms, end_ordinal_ms, text, position)`, non-items as the decoded `value`); `f = SubRipFile(elements)` (no eol, so its eol property is `os.linesep`); call `f.write_into(W, eol=eol)` where `W` is an object whose `write(x)` appends `x` to a list | the list of every `write()` argument in call order, each as `{"t": "str", "v": ...}` (a non-str argument would appear as `{"t": "other", "repr": ...}`; none occurs) |
+
+Cases with `eol` `none` or `''` fall back to `os.linesep` (recorded on POSIX:
+`'\n'`). The rule these cases pin down is in `05-serialisation.md` §2.
+
 ### CLI
 
 | op | args | action | ok result |
@@ -222,8 +234,9 @@ the results of CLI cases on non-UTF-8 inputs depend on the chardet version
 | `file_shift` | `file.shift` | 54 |
 | `file_clean_indexes` | `file.clean_indexes` | 25 |
 | `file_list` | `file.list_behaviour` | 1 |
+| `file_write_into` | `file.write_into_calls` (addendum) | 373 |
 | `cli` | `cli` | 103 |
-| **total** | | **4,024** |
+| **total** | | **4,397** |
 
 813 cases expect an exception (`expect.error`); many more record a caught
 parse exception inside `ok` (`raised`).
@@ -245,7 +258,8 @@ automatically.
 ## 7. Validation of this document
 
 A replayer written in the lab from this document alone (no access to the
-generator) reproduced 4,024 / 4,024 expectations against pysrt 1.1.2 on
+generator) reproduced 4,024 / 4,024 expectations (the original set; after
+the addendum, 4,397 / 4,397 on 3.9 and 3.12) against pysrt 1.1.2 on
 CPython 3.9, 3.12, 3.13 and 3.14, CLI cases included.
 
 ## 8. Replay checklist

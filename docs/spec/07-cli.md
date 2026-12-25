@@ -372,10 +372,11 @@ For each item, the text is replaced by `'\n'.join(re.findall(r'(.{0,N})(?:\s+|$)
 with `N = LENGTH` — i.e. repeatedly the longest run of up to `N` non-newline
 characters that is followed by whitespace or the end of the string, with
 Python `re` semantics (searching forward when no match is possible at the
-current position). Then each item is written as `str(item).replace('\n', eol)`
-**without** the extra EOL that `write_into` adds; the blank line between cues
-comes from the trailing empty match of `findall`, which leaves the new text
-ending in `'\n'`. Verified against all 33 successful `break` cases of the
+current position). Then the file is written with the `write_into` rule (`05-serialisation.md`
+§2). Because the new text always ends in `'\n'` (the trailing empty match of
+`findall`), each chunk ends with two EOLs and no separate EOL is written; the
+blank line between cues is that trailing newline plus the item terminator.
+Verified against all 33 successful `break` cases of the
 golden file.
 
 Consequences: words longer than `N` lose leading characters (`supercalifragilistic`

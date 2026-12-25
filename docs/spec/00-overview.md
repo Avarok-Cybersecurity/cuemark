@@ -27,7 +27,7 @@ Chapters:
 | `06-editing.md` | `shift`, `slice`, `at`, `clean_indexes`, `text`, `duration`, `characters_per_second`, `text_without_tags` |
 | `07-cli.md` | the `srt` console script |
 | `cli-captures.json` | exact help/usage/error output of `srt` on each CPython version |
-| `golden-format.md` / `golden.jsonl` | 4,024 replayable black-box cases |
+| `golden-format.md` / `golden.jsonl` | 4,397 replayable black-box cases |
 | `test-suite.md` | pysrt's own test suite: location, commit, how to run, results |
 | `performance-claims.md` | upstream claims (none) and lab timings |
 | `SOURCES.md` | sources and the read / not-read protocol |

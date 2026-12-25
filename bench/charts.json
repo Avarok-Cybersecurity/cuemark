@@ -1,0 +1,18 @@
+{
+  "name": "cuemark",
+  "inputs": ["bench/results/2026-12-25-github-ubuntu-24.04-x64.jsonl"],
+  "docs": ["README.md", "docs/design/05-bench.md"],
+  "series": ["cuemark", "pysrt"],
+  "workloads": [
+    { "id": "open", "what": "open() a 5,000-cue UTF-8 file (587 kB), encoding detected" },
+    { "id": "open-50k", "what": "open() a 50,000-cue file (6 MB)" },
+    { "id": "from-string", "what": "from_string() on the 5,000-cue text" },
+    { "id": "save", "what": "save() 5,000 cues to a file, UTF-8" },
+    { "id": "write-into", "what": "write_into(io.StringIO()), 5,000 cues" },
+    { "id": "shift", "what": "shift(seconds=1) on 5,000 cues" },
+    { "id": "rate", "what": "shift(ratio=25/23.976) on 5,000 cues" },
+    { "id": "slice", "what": "slice(starts_after=30 min, ends_before=3 h) on 5,000 cues" },
+    { "id": "clean-indexes", "what": "clean_indexes() on 5,000 sorted cues" },
+    { "id": "iterate", "what": "read text, start and end of every cue (plain Python attribute access)" }
+  ]
+}

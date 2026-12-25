@@ -1,0 +1,19 @@
+cuemark
+Copyright 2026 Thomas Braun
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT
+licence (LICENSE-MIT), at your option.
+
+cuemark is an independent implementation of the public interface of the Python package
+pysrt 1.1.2. It was written in a clean room from a behavioural specification (docs/spec/,
+produced by black-box observation of the installed package and its public documentation:
+README, package metadata, docstrings, changelog and issue reports) and the Python
+documentation.
+
+cuemark contains no code from pysrt (GPL-3.0) or from any other copyleft work; neither
+pysrt's source nor its tests were read by anyone writing cuemark. pysrt was used only as a
+black-box oracle in differential tests and benchmarks, and its own test suite is fetched at a
+pinned commit when CI runs, never committed here.
+
+The optional command line (`pip install "cuemark[cli]"`) imports chardet, installed
+separately under its own licence; cuemark does not include it.
