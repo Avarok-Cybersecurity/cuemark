@@ -1,0 +1,75 @@
+# GeoHarness's project-site generator (adapter project) reads this file: the values it cannot derive
+# from pyproject.toml, geoharness.toml, the generated .avarok/site.json or the committed benchmark
+# results. Reference: GeoHarness docs/project-sites.md.
+
+contact = "contact@avarok.net"
+manifest = "pyproject.toml"
+# Until cuemark is on PyPI, .avarok/site.json lists no package; remove this when it does.
+installCommand = "pip install cuemark"
+docsDirs = ["docs", "docs/design"]
+docsDescription = "The {name} documentation: item-by-item compatibility with {replaces.name} {replaces.version}, design notes, how identical results are proven and the benchmark method."
+homeCards = ["How it works", "What this does not prove"]
+
+[software]
+programmingLanguage = ["Python", "Rust"]
+applicationSubCategory = "Python library"
+
+[hero]
+headline = "The same subtitles as {replaces.name}, {stat1} faster to open."
+lede = "SubRip (.srt) files for Python: the same SubRipFile, SubRipItem and SubRipTime objects as pysrt 1.1.2, the same parse results, errors and saved bytes. A Rust parser and writer underneath. MIT OR Apache-2.0."
+actions = [
+  { label = "Get started", href = "/#quick-start" },
+  { label = "See the benchmarks", href = "/#benchmarks" },
+]
+migration = [
+  "- import pysrt",
+  "+ import cuemark as pysrt",
+]
+
+[[stats]]
+label = "faster open()"
+sub = "{ours} vs {theirs} ms · pysrt 1.1.2 · 5,000 cues"
+from = { file = "BENCHFILE", key = "contender", where = { workload = "open" }, metric = "ms", ours = "cuemark", theirs = "pysrt", better = "lower" }
+
+[[stats]]
+label = "faster save()"
+sub = "{ours} vs {theirs} ms · 5,000 cues, UTF-8"
+from = { file = "BENCHFILE", key = "contender", where = { workload = "save" }, metric = "ms", ours = "cuemark", theirs = "pysrt", better = "lower" }
+
+[[stats]]
+label = "pysrt tests passing unmodified"
+sub = "plus 4,024 recorded pysrt behaviours replayed in CI on every change"
+value = "75 / 75"
+
+[bench]
+file = "BENCHFILE"
+key = "contender"
+where = { workload = "open" }
+metric = "ms"
+title = "open() a 5,000-cue SubRip file"
+caption = "Median of {runs} processes on a GitHub-hosted runner ({machine}), Python {python}. Raw data is committed; the chart is generated from it."
+unit = "milliseconds, lower is better"
+rows = [
+  { match = "cuemark", label = "cuemark 0.1.0", ours = true },
+  { match = "pysrt", label = "pysrt 1.1.2", ours = false },
+]
+
+[[nav]]
+label = "Docs"
+href = "/docs/"
+
+[[nav]]
+label = "Benchmarks"
+href = "/#benchmarks"
+
+[[nav]]
+label = "Compatibility"
+href = "/docs/compat/"
+
+[[nav]]
+label = "GitHub"
+href = "{repo}"
+
+[[nav]]
+label = "PyPI"
+href = "{registry}"

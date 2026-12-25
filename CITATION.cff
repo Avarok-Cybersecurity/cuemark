@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "cuemark"
+abstract: >-
+  SubRip (.srt) subtitle parsing, editing and writing for Python: an independent
+  implementation of the pysrt 1.1.2 interface (SubRipFile, SubRipItem, SubRipTime, open,
+  from_string, stream, save and the srt command) with the same results, from a Rust core.
+authors:
+  - family-names: "Braun"
+    given-names: "Thomas"
+version: "0.1.0"
+date-released: "2026-12-25"
+license: "MIT OR Apache-2.0"
+repository-code: "https://github.com/Avarok-Cybersecurity/cuemark"
+url: "https://cuemark.avarok.net"
+keywords:
+  - "subtitles"
+  - "srt"
+  - "subrip"
+  - "pysrt"
+  - "python"
+  - "rust"
+  - "drop-in-replacement"
